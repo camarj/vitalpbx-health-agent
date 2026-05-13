@@ -1,0 +1,17 @@
+{
+  "pbxs": [
+    {
+      "name": "PBX-PROD-1"
+    },
+    {
+      "name": "PBX-PROD-2"
+    }
+  ],
+  "global": {
+    "date_format": "%Y-%m-%d",
+    "datetime_format": "%Y-%m-%d %H:%M",
+    "cdr_default_days": 7,
+    "disk_warning_threshold_percent": 80,
+    "disk_critical_threshold_percent": 90
+  }
+}

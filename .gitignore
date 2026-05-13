@@ -1,0 +1,16 @@
+.env
+.env.local
+.env.*.local
+reports/*.md
+reports/*.html
+reports/*.pdf
+reports/data-*.json
+*.log
+*.swp
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+VitXi_V4_Manual_2024.pdf
+*.pdf
+
