@@ -44,6 +44,7 @@ def render_template(template_name: str, data: dict) -> str:
         "tenant": render_tenant,
         "spam": render_spam,
         "did-health": render_did_health,
+        "plivo-tenant-cost": render_plivo_tenant_cost,
     }
     renderer = renderers.get(template_name, render_monitor)
     return renderer(data)
@@ -297,6 +298,69 @@ def render_did_health(data: dict) -> str:
     return "\n".join(parts)
 
 
+def render_plivo_tenant_cost(data: dict) -> str:
+    """Renderiza el reporte de costos Plivo por tenant."""
+    parts = []
+    tenants_data = data.get("tenants", {})
+    global_ = data.get("global", {})
+    metadata = data.get("metadata", {})
+
+    # Summary metrics
+    parts.append('<div class="metrics-grid">')
+    parts.append(f'<div class="metric"><div class="value">\\${global_.get("total_cost", 0):,.2f}</div><div class="label">Costo Total USD</div></div>')
+    parts.append(f'<div class="metric"><div class="value">{global_.get("total_minutes", 0):,.0f}</div><div class="label">Minutos</div></div>')
+    parts.append(f'<div class="metric"><div class="value">{global_.get("total_calls", 0):,}</div><div class="label">Llamadas</div></div>')
+    parts.append(f'<div class="metric"><div class="value">{global_.get("match_rate", 0)}%</div><div class="label">Atribución</div></div>')
+    parts.append('</div>')
+
+    # Sort tenants by cost
+    sorted_tenants = sorted(tenants_data.items(), key=lambda x: x[1]["total_cost"], reverse=True)
+
+    for tenant_name, tdata in sorted_tenants:
+        cost = tdata.get("total_cost", 0)
+        minutes = tdata.get("total_minutes", 0)
+        calls = tdata.get("total_calls", 0)
+        sources = tdata.get("attribution_sources", {})
+        dests = tdata.get("by_destination", {})
+
+        is_unassigned = tenant_name == "sin_asignar"
+        badge_class = "badge-warning" if is_unassigned else "badge-success"
+        badge_text = "Sin asignar" if is_unassigned else tenant_name
+
+        parts.append('<div class="card">')
+        parts.append(f'<div class="card-header"><div class="icon">{ "?" if is_unassigned else "T" }</div><h2>{badge_text}</h2><span class="badge {badge_class}">\\${cost:,.2f} USD</span></div>')
+
+        # Tenant metrics
+        parts.append('<div class="metrics-grid">')
+        parts.append(f'<div class="metric"><div class="value">{minutes:,.1f}</div><div class="label">Minutos</div></div>')
+        parts.append(f'<div class="metric"><div class="value">{calls:,}</div><div class="label">Llamadas</div></div>')
+        src_str = ", ".join(f"{v} por {k.replace('_',' ')}" for k, v in sources.items()) if sources else "sin datos"
+        parts.append(f'<div class="metric"><div class="value" style="font-size:12px;">{src_str}</div><div class="label">Atribución</div></div>')
+        parts.append('</div>')
+
+        # Top destinations
+        dest_items = list(dests.items())[:10]
+        if dest_items:
+            parts.append('<table><thead><tr><th>Destino</th><th class="text-right">Costo</th><th class="text-right">Minutos</th><th class="text-right">Llamadas</th></tr></thead><tbody>')
+            for dest_key, dd in dest_items:
+                parts.append(f'<tr><td>{dest_key}</td><td class="text-right">\\${dd["cost"]:,.2f}</td><td class="text-right">{dd["minutes"]:,.1f}</td><td class="text-right">{dd["calls"]:,}</td></tr>')
+            parts.append('</tbody></table>')
+
+        parts.append('</div>')
+
+    # Unmatched warning
+    unmatched = global_.get("unmatched_calls", 0)
+    if unmatched > 0:
+        pct = round(unmatched / max(global_.get("total_calls", 1), 1) * 100, 1)
+        parts.append(f'<div class="alert alert-warning"><div><div class="alert-title">⚠️ {unmatched} llamadas sin asignar ({pct}%)</div>Revisá el mapeo trunk_domain en .vitalpbx-config.json o la asignación de DIDs en VitalPBX.</div></div>')
+
+    # Metadata footer
+    if metadata:
+        parts.append(f'<p style="color:#94a3b8;font-size:12px;margin-top:16px;">Cuenta: {metadata.get("account","—")} | Período: {metadata.get("start_date","—")} → {metadata.get("end_date","—")} (UTC) | PBX: {metadata.get("pbx","—")} | Generado: {metadata.get("generated_at","—")}</p>')
+
+    return "\n".join(parts)
+
+
 def render_spam(data: dict) -> str:
     parts = []
     suspicious = data.get("suspicious_numbers", [])
@@ -369,7 +433,7 @@ def main():
     parser = argparse.ArgumentParser(description="Generador de reportes GoSmart PBX")
     parser.add_argument("--format", choices=["html", "pdf"], required=True, help="Formato de salida")
     parser.add_argument("--input", required=True, help="Ruta al archivo JSON con datos")
-    parser.add_argument("--template", required=True, choices=["monitor", "cdr", "extension", "tenant", "spam", "did-health"], help="Template a usar")
+    parser.add_argument("--template", required=True, choices=["monitor", "cdr", "extension", "tenant", "spam", "did-health", "plivo-tenant-cost"], help="Template a usar")
     parser.add_argument("--output", required=True, help="Ruta de salida")
     parser.add_argument("--title", default="", help="Título del reporte")
     parser.add_argument("--subtitle", default="", help="Subtítulo del reporte")

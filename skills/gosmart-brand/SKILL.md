@@ -1,11 +1,11 @@
 ---
-name: gosmart-brand
+name: vpbx-brand
 description: >
-  Aplicar branding visual de GoSmart PBX a documentos, reportes y presentaciones.
+  Aplicar branding visual de VitalPBX a documentos, reportes y presentaciones.
   Usar cuando el usuario diga: "aplica el branding", "con el estilo de GoSmart",
   "colores de GoSmart", "logo de GoSmart", "brand GoSmart", "estilo corporativo",
   "diseño GoSmart", "formato HTML", "formato PDF", o cualquier variación que implique
-  dar formato visual profesional con la identidad de GoSmart PBX.
+  dar formato visual profesional con la identidad de VitalPBX.
   También activar cuando se generen reportes, informes, dashboards o documentos
   que deban incluir el logo y los colores corporativos.
 argument-hint: "[formato: html|pdf]"

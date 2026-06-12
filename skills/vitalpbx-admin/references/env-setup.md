@@ -95,6 +95,15 @@ echo $VITALPBX_SSH_HOST_1
 
 `N` = índice del PBX en `.vitalpbx-config.json` (1-based).
 
+### Variables Plivo (cuentas SIP trunk)
+
+| Variable | Formato | Requerida | Uso |
+|---|---|---|---|
+| `PLIVO_AUTH_ID_N` | string (ej: `MAXXXX...`) | Sí | Auth ID para Basic Auth en API de Plivo |
+| `PLIVO_AUTH_TOKEN_N` | string | Sí | Auth Token para Basic Auth en API de Plivo |
+
+`N` = índice de la cuenta Plivo en `.vitalpbx-config.json` → `plivo_accounts` (1-based).
+
 ## Seguridad del repositorio público
 
 ### `.vitalpbx-config.json` — seguro para commitear
@@ -126,6 +135,7 @@ Ya está configurado en `.gitignore`.
 
 - `scripts/vitalpbx-api.sh` → lee `VITALPBX_API_KEY_N` + `VITALPBX_API_BASE_URL_N`
 - `scripts/vitalpbx-ssh.sh` → lee `VITALPBX_SSH_HOST_N`, `VITALPBX_SSH_PORT_N`, `VITALPBX_SSH_USER_N`, `VITALPBX_SSH_PASS_N`/`VITALPBX_SSH_KEY_N`
+- `scripts/plivo-api.sh` → lee `PLIVO_AUTH_ID_N` + `PLIVO_AUTH_TOKEN_N`
 
 ## Troubleshooting
 

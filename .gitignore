@@ -14,3 +14,5 @@ __pycache__/
 VitXi_V4_Manual_2024.pdf
 *.pdf
 
+# Local Pi runtime state
+.atl/
